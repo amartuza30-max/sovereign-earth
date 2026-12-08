@@ -1,0 +1,100 @@
+name: Sovereign Earth Phase 0
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      revision: ${{ steps.import.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the audited source tree once
+        id: import
+        shell: bash
+        run: |
+          if [ ! -e package.json ]; then
+            echo '688ba0a7624c829777ab01808e257be1b7d0969fc8ea174ce3f7b1a039a2f95f  sovereign-earth-phase0-source.zip' | sha256sum -c -
+            mkdir -p /tmp/sovereign-import
+            unzip -q sovereign-earth-phase0-source.zip -d /tmp/sovereign-import
+            cp -a /tmp/sovereign-import/{config,desktop,src,tests,tools} .
+            cp -a /tmp/sovereign-import/{*.md,*.txt,*.json,index.html,vite.config.ts,.gitignore} .
+            sha256sum -c ASSET_HASHES.txt
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -- config desktop src tests tools *.md *.txt *.json index.html vite.config.ts .gitignore
+            git commit -m 'Materialize the audited Phase 0 source tree'
+            git push origin HEAD:main
+          fi
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  validate-web:
+    needs: source
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.source.outputs.revision }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - run: npm ci
+      - run: sha256sum -c ASSET_HASHES.txt
+      - run: npm test
+      - run: npm run build
+      - run: test -s dist/index.html && test $(du -sb dist | cut -f1) -lt 20971520
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  browser-preview:
+    needs: validate-web
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: publish
+  windows-offline-package:
+    needs: source
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.source.outputs.revision }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm run package:windows
+      - name: Archive and checksum Windows package
+        shell: pwsh
+        run: |
+          if (!(Test-Path 'packages/win-unpacked/Sovereign Earth.exe')) { throw 'No executable' }
+          if (!(Test-Path 'packages/win-unpacked/resources/app.asar')) { throw 'No app payload' }
+          Compress-Archive -Path 'packages/win-unpacked/*' -DestinationPath sovereign-earth-windows-x64.zip -CompressionLevel Fastest
+          if ((Get-Item sovereign-earth-windows-x64.zip).Length -gt 250MB) { throw 'Artifact budget exceeded' }
+          ((Get-FileHash sovereign-earth-windows-x64.zip -Algorithm SHA256).Hash.ToLower() + '  sovereign-earth-windows-x64.zip') | Set-Content SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sovereign-earth-windows-x64
+          path: |
+            sovereign-earth-windows-x64.zip
+            SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
