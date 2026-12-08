@@ -1,38 +1,50 @@
-name: Sovereign Earth Phase 0
+name: Sovereign Earth Build and Preview
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      regenerate:
+        description: Regenerate original Blender masters
+        type: boolean
+        default: false
 permissions:
   contents: read
+concurrency:
+  group: sovereign-earth-main
+  cancel-in-progress: false
 jobs:
   source:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
     permissions:
       contents: write
     outputs:
-      revision: ${{ steps.import.outputs.revision }}
+      revision: ${{ steps.stage.outputs.revision }}
+      imported: ${{ steps.stage.outputs.imported }}
     steps:
       - uses: actions/checkout@v4
-      - name: Install the audited source tree once
-        id: import
+      - name: Install the audited art checkpoint once
+        id: stage
         shell: bash
         run: |
-          if [ ! -e package.json ]; then
-            echo '688ba0a7624c829777ab01808e257be1b7d0969fc8ea174ce3f7b1a039a2f95f  sovereign-earth-phase0-source.zip' | sha256sum -c -
-            mkdir -p /tmp/sovereign-import
-            unzip -q sovereign-earth-phase0-source.zip -d /tmp/sovereign-import
-            cp -a /tmp/sovereign-import/{config,desktop,src,tests,tools} .
-            cp -a /tmp/sovereign-import/{*.md,*.txt,*.json,index.html,vite.config.ts,.gitignore} .
+          imported=false
+          if ! test -f public/assets/art-manifest.json; then
+            echo '6b60466f2f7261891574dd100f095f63de51c65f305677be93630538ba2fd9ef  sovereign-earth-phase1-source.zip' | sha256sum -c -
+            mkdir -p /tmp/sovereign-art-import
+            unzip -q sovereign-earth-phase1-source.zip -d /tmp/sovereign-art-import
+            cp -a /tmp/sovereign-art-import/{config,desktop,generators,public,src,tests,tools} .
+            cp -a /tmp/sovereign-art-import/{*.md,*.txt,*.json,index.html,vite.config.ts,.gitignore} .
             sha256sum -c ASSET_HASHES.txt
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add -- config desktop src tests tools *.md *.txt *.json index.html vite.config.ts .gitignore
-            git commit -m 'Materialize the audited Phase 0 source tree'
+            git add -- config desktop generators public src tests tools *.md *.txt *.json index.html vite.config.ts .gitignore
+            git commit -m 'Materialize original art benchmark and offline smoke'
             git push origin HEAD:main
+            imported=true
           fi
           echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "imported=$imported" >> "$GITHUB_OUTPUT"
   validate-web:
     needs: source
     runs-on: ubuntu-latest
@@ -67,6 +79,34 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: publish
+  blender-masters:
+    needs: source
+    if: needs.source.outputs.imported == 'true' || inputs.regenerate == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.source.outputs.revision }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - name: Generate and validate original masters
+        shell: bash
+        run: |
+          curl -fL --retry 2 --max-time 240 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  /tmp/blender.tar.xz' | sha256sum -c -
+          mkdir -p /tmp/blender generated-masters
+          tar -xJf /tmp/blender.tar.xz --strip-components=1 -C /tmp/blender
+          /tmp/blender/blender -b --threads 4 --python-exit-code 1 --python generators/march_assets.py -- generated-masters
+          cp generated-masters/* public/assets/
+          node --test tests/art.test.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sovereign-original-blender-masters
+          path: generated-masters
+          if-no-files-found: error
+          retention-days: 14
   windows-offline-package:
     needs: source
     runs-on: windows-latest
@@ -81,6 +121,11 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Windows Electron offscreen smoke
+        timeout-minutes: 3
+        continue-on-error: true
+        shell: pwsh
+        run: npm exec electron -- --sovereign-offscreen tools/desktop-smoke.cjs
       - run: npm run package:windows
       - name: Archive and checksum Windows package
         shell: pwsh
