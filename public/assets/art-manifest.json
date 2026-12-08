@@ -1,0 +1,41 @@
+{
+  "generatorVersion": 1,
+  "generator": "generators/march_assets.py",
+  "generatorSha256": "47d9afd4c5029b219426d59d8076bf8ed90482d813fd56a5072b5f4a0ed9125d",
+  "blender": "4.3.2",
+  "seed": 781273,
+  "assets": [
+    {
+      "id": "march-gate",
+      "file": "march-gate.glb",
+      "seed": 781273,
+      "triangles": 17112,
+      "bytes": 1449496,
+      "sha256": "1bf89ba284fd3ecbf554925ce1d4f16d820fb7f6bcf2381d6b526bce84e86c63"
+    },
+    {
+      "id": "basalt-ribs",
+      "file": "basalt-ribs.glb",
+      "seed": 781370,
+      "triangles": 30028,
+      "bytes": 2325964,
+      "sha256": "3ae320756e1305f03a3832ae81238ff59835cc8e0785c733fddebf4f325eb901"
+    },
+    {
+      "id": "silver-willow",
+      "file": "silver-willow.glb",
+      "seed": 781467,
+      "triangles": 9122,
+      "bytes": 544536,
+      "sha256": "0178153d86fbad50e534e82543a26282d3ca113265920aa5f1284a8feea3d87f"
+    },
+    {
+      "id": "armored-traveler",
+      "file": "armored-traveler.glb",
+      "seed": 781564,
+      "triangles": 7528,
+      "bytes": 482808,
+      "sha256": "fd5d714461315b312b85648f65af5176a73b6d48243ec37872b570f15b9bb530"
+    }
+  ]
+}

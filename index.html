@@ -4,20 +4,24 @@
 <body>
 <canvas id="game" tabindex="0" aria-label="Sovereign Earth third-person game"></canvas>
 <main id="intro">
- <div class="eyebrow">INDEPENDENT PLAYTEST &nbsp; / &nbsp; 0.1</div>
+ <div class="eyebrow">INDEPENDENT PLAYTEST &nbsp; / &nbsp; 0.2</div>
  <h1>Sovereign Earth</h1>
  <div class="subtitle">The Bell Below</div>
  <p>The river has changed course, and the old warning bells have gone quiet. Walk the drowned road and find the first bell that still answers.</p>
  <button id="enter" type="button">Enter the Marches</button>
- <div id="boot" role="status">Original geography · Phase 0</div>
+ <div id="boot" role="status">Original geography · Art benchmark 1</div>
 </main>
 <section id="hud" aria-label="Game status" hidden>
- <header><div class="eyebrow">SOVEREIGN EARTH / 0.1</div><strong>The Silt March</strong><span id="coords"></span></header>
- <nav><button id="map-open" type="button">Map <kbd>M</kbd></button><button id="save" type="button">Save <kbd>R</kbd></button></nav>
+ <header><div class="eyebrow">SOVEREIGN EARTH / 0.2</div><strong>The Silt March</strong><span id="coords"></span></header>
+ <nav><button id="art-open" type="button" aria-expanded="false">Art <kbd>G</kbd></button><button id="map-open" type="button">Map <kbd>M</kbd></button><button id="save" type="button">Save <kbd>R</kbd></button></nav>
  <div id="notice" aria-live="polite"></div><div id="prompt"></div>
  <div id="controls">WASD walk · Shift sprint · Drag or arrows turn · E interact</div>
  <div id="renderer"></div><pre id="stats" hidden></pre>
 </section>
+<aside id="art-menu" hidden aria-label="Original art review">
+ <header><div class="eyebrow">WORLD FORGE / ORIGINAL ART</div><strong id="art-caption">The Flood Gate</strong></header>
+ <div><button type="button" data-art="0">Gate</button><button type="button" data-art="1">Basalt</button><button type="button" data-art="2">Willow</button><button type="button" data-art="3">Armor</button><button type="button" id="art-close">Return</button></div>
+</aside>
 <aside id="map" hidden aria-label="World Forge map">
  <div><div class="eyebrow">WORLD FORGE / TERRAIN INSPECTOR</div><h2>The Sovereign Reach</h2></div>
  <button id="map-close" type="button">Close</button>

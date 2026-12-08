@@ -1,3 +1,6 @@
 # Art bible
 Silt March: lichen greens and muted red-brown silt, grey-green sky, honey light on arch rims, dark bronze fittings. Silhouettes should read through haze. Regional architecture uses squat ashlar piers and segmented voussoirs; metre-scale laid stone settles into the ground.
 Phase 0 uses original runtime forms and math only. The player is a jointed geometric figure, not a production skinned model. Phase 1 acceptance: consistent joint scale, watertight hero silhouettes, original bark and leaf canopy, tactile normal scale under grazing light, believable armored figure under both diffuse and direct light. Compare fixed gameplay and close camera views and document seams, clipping, aliasing and shadow defects.
+
+## Art Benchmark 1
+Inspect four generated masters using the Art button (G) in the browser. Compare the joints and edge bevels of the Flood Gate, silhouette of the basalt cluster, density of willow downshoots and forged-steel read of the traveler. Original materials use generated albedo and normal images, hand-set class roughness and metalness. This establishes production inputs and a recurring review view; it is not a claim of commercial-quality materials, character deformation, terrain density, or a shippable art gate.

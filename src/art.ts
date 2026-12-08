@@ -32,7 +32,7 @@ export function stoneMaterial(device:pc.GraphicsDevice){
  diffuse.unlock();rough.unlock();normal.unlock();
  for(const t of [diffuse,rough,normal]){t.addressU=t.addressV=pc.ADDRESS_REPEAT;t.anisotropy=Math.min(8,device.maxAnisotropy||1);}
  out.diffuseMap=diffuse;out.glossMap=rough;out.glossMapChannel='r';out.glossInvert=true;
- out.normalMap=normal;out.bumpiness=.43;out.update();return out;
+ out.normalMap=normal;out.bumpiness=.24;out.update();return out;
 }
 export function model(app:pc.Application,parent:pc.Entity,name:string,p:ArrayLike<number>,indices:ArrayLike<number>,material:pc.Material,
  options:{n?:ArrayLike<number>;uv?:ArrayLike<number>;rgba?:Uint8Array;tangent?:boolean;cast?:boolean}={}){
@@ -87,11 +87,11 @@ export function primitive(parent:pc.Entity,type:'box'|'sphere'|'cylinder'|'capsu
  e.setLocalPosition(x,y,z);e.setLocalScale(w,h,d);e.setLocalEulerAngles(rx,ry,rz);return e;
 }
 export const BELL={x:SPAWN.x+2,z:SPAWN.z+35};
-export function abbey(app:pc.Application,world:pc.Entity){
+export function abbey(app:pc.Application,world:pc.Entity,hideCenter=false){
  const root=new pc.Entity('Mourning arch, original stonework');world.addChild(root);
  const walls=new Batch(),brass=new Batch(),brick=finish('Banded sandstone',[1,1,1],{vertex:true}),iron=finish('Worked bronze',[1,.74,.38],{metal:.48,gloss:.51,vertex:true});
  const g=(x:number,z:number)=>contact(BELL.x+x,BELL.z+z),t:P=[166,147,117],gilt:P=[170,127,74];
- for(const z of [-18,0,12]){
+ for(const z of (hideCenter?[-18,12]:[-18,0,12])){
   const s=z===0?1:z<0?.58:.77,sz=4.2*s,h=5.3*s,y=g(0,z);
   walls.arch(0,y+h,z,sz*.70,1.04*s,.75*s,t);
   walls.arch(0,y+h,z-.8*s,sz*.70-.19,.31,.095,[196,170,130]);
@@ -119,14 +119,14 @@ export function abbey(app:pc.Application,world:pc.Entity){
  brass.tube(0,0,.10,.11,y+5.06,y+5.65,9,[116,74,47]);
  brass.box(0,y+6.95,0,3.8,.22,.38,[112,84,51]);
  const architecture=walls.finish(app,root,brick,'Jointed voussoirs, piers and processional stone',true);
- const bell=brass.finish(app,root,iron,'Cast warning bell',true);
+ const bell=hideCenter?null:brass.finish(app,root,iron,'Cast warning bell',true);
  const flame=finish('Amber wick',[1,.43,.07],{emit:[1,.26,.028]});
  for(const x of [-2.9,2.9]){
   primitive(root,'sphere',flame,x,g(x,-5)+1.3,-5,.18,.35,.19);
   const lamp=new pc.Entity('Bell wick');lamp.addComponent('light',{type:'omni',color:rgb(1,.49,.16),intensity:2.1,range:15,castShadows:false});
   root.addChild(lamp);lamp.setLocalPosition(x,g(x,-5)+1.25,-5);
  }
- return {root,meshes:[architecture.m,bell.m]};
+ return {root,meshes:[architecture.m,...(bell?[bell.m]:[])]};
 }
 export function scrub(app:pc.Application,parent:pc.Entity,x0:number,z0:number,x1:number,z1:number,mat:pc.Material){
  const b=new Batch(),rock=new Batch();const siteX=SPAWN.x,siteZ=SPAWN.z;
@@ -155,6 +155,22 @@ export function scrub(app:pc.Application,parent:pc.Entity,x0:number,z0:number,x1
  if(rock.pos.length)meshes.push(rock.finish(app,parent,mat,'Original conifer bark and rock clusters').m);
  if(b.pos.length)meshes.push(b.finish(app,parent,mat,'Original heath vegetation').m);
  return meshes;
+}
+export function marchUnderstory(app:pc.Application,parent:pc.Entity){
+ const b=new Batch(), mat=finish('Original rushes and seed heads',[1,1,1],{vertex:true,double:true});
+ for(let i=0;i<560;i++){
+  const x=(seeded(i,31,SEED)-.5)*67,z=seeded(i,691,SEED)*80-30;
+  if(Math.abs(x)<1.96||Math.abs(x)<4.7&&Math.abs(z)<1.3)continue;
+  const y=contact(BELL.x+x,BELL.z+z);
+  const tint=(i%9===0?[167,133,77]:i%7===0?[132,123,72]:[54+i%20,79+i%37,47+i%16]) as P;
+  for(let j=0;j<3+(i%3);j++){
+   const a=seeded(j,i,SEED)*Math.PI*2,h=.17+seeded(i,j,SEED^23)*.51;
+   const t=[Math.cos(a),Math.sin(a)],w=.032+(i%4)*.006;
+   const ox=x+t[0]*j*.033,oz=z+t[1]*j*.033;
+   b.quad([[ox-t[1]*w,y-.06,oz+t[0]*w],[ox+t[0]*.10-t[1]*w*.40,y+h*.62,oz+t[1]*.10+t[0]*w*.40],[ox+t[0]*.21,y+h,oz+t[1]*.21],[ox+t[1]*w,y-.06,oz-t[0]*w]],tint);
+  }
+ }
+ return b.finish(app,parent,mat,'Hand-sized riverside rushes');
 }
 export function walker(app:pc.Application){
  const root=new pc.Entity('The bell-keeper');app.root.addChild(root);

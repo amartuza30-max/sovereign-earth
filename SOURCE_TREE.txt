@@ -22,17 +22,26 @@ sovereign-earth/ (repository source paths)
   desktop/guard.cjs
   desktop/main.cjs
   desktop/preload.cjs
+  generators/march_assets.py
   index.html
   package-lock.json
   package.json
+  public/assets/armored-traveler.glb
+  public/assets/art-manifest.json
+  public/assets/basalt-ribs.glb
+  public/assets/march-gate.glb
+  public/assets/silver-willow.glb
   src/art.ts
+  src/authored.ts
   src/main.ts
   src/save.ts
   src/style.css
   src/world.ts
+  tests/art.test.cjs
   tests/desktop.test.cjs
   tests/save.test.ts
   tests/world.test.ts
+  tools/desktop-diagnostic.cjs
   tools/desktop-smoke.cjs
   tsconfig.json
   vite.config.ts

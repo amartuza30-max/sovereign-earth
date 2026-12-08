@@ -1,12 +1,13 @@
 import * as pc from 'playcanvas';
 import * as w from './world.ts';
-import { BELL, abbey, finish, model, scrub, stoneMaterial, walker } from './art.ts';
+import { BELL, abbey, finish, model, scrub, stoneMaterial, walker, marchUnderstory } from './art.ts';
+import { galleryLabels, loadAuthored } from './authored.ts';
 import { load, save } from './save.ts';
 import './style.css';
 const ui=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const game=ui<HTMLCanvasElement>('game'),enter=ui<HTMLButtonElement>('enter'),panel=ui('map');
-const keys=new Set<string>();let running=false,drag=-1,aimDelta=0,bellIntent=false,saveIntent=false,mapDirty=true;
-const tone=new pc.Color(.41,.49,.45);
+const keys=new Set<string>();let running=false,drag=-1,aimDelta=0,bellIntent=false,saveIntent=false,mapDirty=true,artFocus=-1;
+const tone=new pc.Color(.34,.423,.408);
 function drawMap(s:w.Position){
  const canvas=ui<HTMLCanvasElement>('chart'),ctx=canvas.getContext('2d')!;
  const grid=ctx.createImageData(140,70);
@@ -20,12 +21,29 @@ function drawMap(s:w.Position){
  ctx.strokeStyle='#191c16';ctx.stroke();mapDirty=false;
 }
 function map(show:boolean){panel.hidden=!show;if(show){keys.clear();mapDirty=true;ui('map-close').focus();}else game.focus();}
-ui('map-open').onclick=()=>map(panel.hidden);
+ui('map-open').onclick=()=>{showArt(false);map(panel.hidden);};
+function showArt(open:boolean){
+ const menu=ui('art-menu');
+ menu.hidden=!open;artFocus=open?0:-1;
+ ui('art-open').setAttribute('aria-expanded',String(open));
+ keys.clear();
+ if(open){map(false);ui('art-caption').textContent=galleryLabels[artFocus];for(const el of document.querySelectorAll('[data-art]'))el.setAttribute('aria-pressed',String(el.getAttribute('data-art')==='0'));}
+ else if(running)game.focus();
+}
+ui('art-open').onclick=()=>showArt(artFocus<0);
+ui('art-close').onclick=()=>showArt(false);
+for(const b of document.querySelectorAll<HTMLButtonElement>('[data-art]'))b.onclick=()=>{
+ const pick=Number(b.dataset.art);if(!galleryLabels[pick])return;
+ artFocus=pick;ui('art-caption').textContent=galleryLabels[pick];
+ for(const el of document.querySelectorAll('[data-art]'))el.setAttribute('aria-pressed',String(el===b));
+};
 ui('map-close').onclick=()=>map(false);
 ui('save').onclick=()=>{saveIntent=true;};
 ui('use-touch').onclick=()=>{bellIntent=true;};
 window.addEventListener('keydown',e=>{
  if(!running)return;
+ if(e.code==='KeyG'||(e.code==='Escape'&&artFocus>=0)){e.preventDefault();if(!e.repeat)showArt(artFocus<0);return;}
+ if(artFocus>=0)return;
  if(e.code==='KeyM'||(e.code==='Escape'&&!panel.hidden)){e.preventDefault();if(!e.repeat)map(!panel.hidden);return;}
  if(!panel.hidden)return;
  if(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','KeyE','KeyR','F3','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();
@@ -68,21 +86,24 @@ async function start(){
  const camera=new pc.Entity('Third person camera');app.root.addChild(camera);
  camera.addComponent('camera',{clearColor:tone,nearClip:.12,farClip:775,fov:59,toneMapping:pc.TONEMAP_ACES});
  const sun=new pc.Entity('Western sunlight');app.root.addChild(sun);
- sun.addComponent('light',{type:'directional',color:new pc.Color(1,.81,.6),intensity:1.89,castShadows:true,shadowResolution:1024,shadowDistance:48,normalOffsetBias:.03,shadowBias:.11});
+ sun.addComponent('light',{type:'directional',color:new pc.Color(1,.87,.70),intensity:1.41,castShadows:true,shadowResolution:1024,shadowDistance:48,normalOffsetBias:.03,shadowBias:.11});
  sun.setLocalEulerAngles(42,25,-15);
  const fill=new pc.Entity('Cool sky fill');app.root.addChild(fill);fill.addComponent('light',{type:'directional',color:new pc.Color(.61,.78,.92),intensity:.50,castShadows:false});fill.setLocalEulerAngles(48,212,0);
- app.scene.ambientLight=new pc.Color(.55,.60,.51);
+ app.scene.ambientLight=new pc.Color(.50,.57,.54);
  app.scene.fog.type=pc.FOG_LINEAR;app.scene.fog.color=tone;app.scene.fog.start=155;app.scene.fog.end=470;
  const groundMat=stoneMaterial(device),scrubMat=finish('Original leaf and flint tint',[1,1,1],{vertex:true,double:true});
  const waterMat=finish('The Silt River',[.19,.33,.34],{gloss:.86,metal:.34,opacity:.81});
- const shrine=abbey(app,world),person=walker(app);
+ const authored=await loadAuthored(app,world,msg=>ui('boot').textContent=msg);
+ const shrine=abbey(app,world,authored.hasGate),person=walker(app);
+ marchUnderstory(app,shrine.root);
+ game.dataset.originalAssets=String(authored.amount);ui('art-open').hidden=authored.amount===0;
  let state=await load(),frame=w.origin(state.pos),velocity=[0,0],clock=0,lastUi=0,saveAt=0,buildAt=0,notifyUntil=0,drawn=0;
  let rateAverage=0;
  const chunks=new Map<string,{shape:pc.Entity;meshes:pc.Mesh[];x:number;z:number;tri:number}>();
  const radius=2;
  let currentCell='',pending:w.Cell[]=[];
  const translateAll=()=>{
-  shrine.root.setPosition(BELL.x-frame.x,0,BELL.z-frame.z);
+  shrine.root.setPosition(BELL.x-frame.x,0,BELL.z-frame.z);authored.reposition(frame);
   for(const item of chunks.values())item.shape.setPosition(item.x-frame.x,0,item.z-frame.z);
  };
  const add=(c:w.Cell)=>{
@@ -121,6 +142,13 @@ async function start(){
   const dt=Math.min(raw,.12);clock+=dt;rateAverage=w.mix(rateAverage||raw,raw,.042);
   if(pending.length&&clock-buildAt>.028){add(pending.shift()!);buildAt=clock;}
   if(!panel.hidden){if(mapDirty)drawMap(state.pos);return;}
+  if(artFocus>=0){
+    person.root.enabled=false;
+    const view=authored.inspect(artFocus,frame,clock);
+    if(view){camera.setPosition(view.position);camera.lookAt(view.look);snap=true;}
+    return;
+  }
+  person.root.enabled=true;
   let gp:Gamepad|null=null;try{gp=navigator.getGamepads?.()[0]??null;}catch{/* Host permission: keyboard and touch still work. */}
   const ax=gp?.axes?.[0]??0,ay=gp?.axes?.[1]??0;
   const dead=(a:number)=>Math.abs(a)>.16?a:0;

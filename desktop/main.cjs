@@ -32,11 +32,13 @@ app.whenReady().then(()=>{
   queue=wait.then(()=>undefined);return wait;
  });
  const open=()=>{
-  const w=new BrowserWindow({title:'Sovereign Earth — The Bell Below',width:1320,height:860,backgroundColor:'#101a1d',
-   webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,webSecurity:true}});
+  const offscreen=app.commandLine.hasSwitch('sovereign-offscreen');
+  const w=new BrowserWindow({title:'Sovereign Earth — The Bell Below',width:1320,height:860,show:!offscreen,backgroundColor:'#101a1d',
+   webPreferences:{offscreen,backgroundThrottling:!offscreen,preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,webSecurity:true}});
   w.webContents.setWindowOpenHandler(()=>({action:'deny'}));
   w.webContents.on('will-navigate',(event,url)=>{if(resource(url)!=='index.html')event.preventDefault();});
   w.webContents.session.setPermissionRequestHandler((_web,_permission,callback)=>callback(false));
+  if(offscreen){w.webContents.setFrameRate(30);w.webContents.startPainting();}
   void w.loadURL('sovereign://game/');
  };
  open();app.on('activate',()=>{if(!BrowserWindow.getAllWindows().length)open();});
