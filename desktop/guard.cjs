@@ -15,7 +15,9 @@ function validateSave(text){
   return s.version===1&&s.generation===1&&s.seed===781273&&p&&
    Number.isFinite(p.x)&&p.x>=0&&p.x<=48280.32&&Number.isFinite(p.z)&&p.z>=0&&p.z<=24140.16&&
    Number.isFinite(p.y)&&Math.abs(p.y)<=2500&&Number.isFinite(s.yaw)&&Math.abs(s.yaw)<=Math.PI*3&&
-   typeof s.bell==='boolean'&&Number.isFinite(s.time)&&s.time>=0&&s.time<=1e9;
+   typeof s.bell==='boolean'&&
+   (s.trial===undefined||(s.trial&&typeof s.trial.defeated==='boolean'&&typeof s.trial.relic==='boolean'&&(!s.trial.relic||s.trial.defeated)&&(!s.trial.defeated||s.bell)))&&
+   Number.isFinite(s.time)&&s.time>=0&&s.time<=1e9;
  }catch{return false;}
 }
 module.exports={resource,validateSave};

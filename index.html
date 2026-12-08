@@ -4,18 +4,21 @@
 <body>
 <canvas id="game" tabindex="0" aria-label="Sovereign Earth third-person game"></canvas>
 <main id="intro">
- <div class="eyebrow">INDEPENDENT PLAYTEST &nbsp; / &nbsp; 0.2</div>
+ <div class="eyebrow">INDEPENDENT PLAYTEST &nbsp; / &nbsp; 0.3</div>
  <h1>Sovereign Earth</h1>
  <div class="subtitle">The Bell Below</div>
  <p>The river has changed course, and the old warning bells have gone quiet. Walk the drowned road and find the first bell that still answers.</p>
  <button id="enter" type="button">Enter the Marches</button>
- <div id="boot" role="status">Original geography · Art benchmark 1</div>
+ <div id="boot" role="status">Original geography · The Lower Weir trial</div>
 </main>
 <section id="hud" aria-label="Game status" hidden>
- <header><div class="eyebrow">SOVEREIGN EARTH / 0.2</div><strong>The Silt March</strong><span id="coords"></span></header>
+ <header><div class="eyebrow">SOVEREIGN EARTH / 0.3</div><strong>The Silt March</strong><span id="coords"></span></header>
  <nav><button id="art-open" type="button" aria-expanded="false">Art <kbd>G</kbd></button><button id="map-open" type="button">Map <kbd>M</kbd></button><button id="save" type="button">Save <kbd>R</kbd></button></nav>
  <div id="notice" aria-live="polite"></div><div id="prompt"></div>
- <div id="controls">WASD walk · Shift sprint · Drag or arrows turn · E interact</div>
+ <div id="trial-objective" role="status"></div>
+ <aside id="player-combat" hidden><small>VITALITY</small><div class="fight-meter"><i id="life-meter"></i></div><small>STAMINA</small><div class="fight-meter stamina"><i id="stamina-meter"></i></div></aside>
+ <aside id="boss-hud" hidden><strong>The Siltbound Custodian</strong><div class="fight-meter"><i id="boss-meter"></i></div><small id="boss-cue"></small></aside>
+ <div id="controls">WASD walk · Shift sprint · Drag / arrows turn · E interact · F / H attack · Space dodge · C guard · Q lock</div>
  <div id="renderer"></div><pre id="stats" hidden></pre>
 </section>
 <aside id="art-menu" hidden aria-label="Original art review">
@@ -31,6 +34,6 @@
 <section id="touch" hidden aria-label="Touch controls"><div class="pad">
  <span></span><button type="button" data-hold="KeyW" aria-label="Forward">▲</button><span></span>
  <button type="button" data-hold="KeyA" aria-label="Left">◀</button><button type="button" data-hold="KeyS" aria-label="Back">▼</button><button type="button" data-hold="KeyD" aria-label="Right">▶</button>
-</div><div class="pad"><button type="button" data-hold="ArrowLeft" aria-label="Turn left">↶</button><button type="button" data-hold="ArrowRight" aria-label="Turn right">↷</button><button type="button" id="use-touch">Use</button></div></section>
+</div><div class="pad"><button type="button" data-hold="ArrowLeft" aria-label="Turn left">↶</button><button type="button" data-hold="ArrowRight" aria-label="Turn right">↷</button><button type="button" id="use-touch">Use</button><button type="button" id="light-touch" data-battle hidden>Strike</button><button type="button" id="heavy-touch" data-battle hidden>Heavy</button><button type="button" id="dodge-touch" data-battle hidden>Dodge</button><button type="button" data-hold="KeyC" data-battle hidden>Guard</button><button type="button" id="lock-touch" data-battle hidden>Lock</button></div></section>
 <script type="module" src="./src/main.ts"></script>
 </body></html>

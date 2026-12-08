@@ -2,11 +2,15 @@ import * as pc from 'playcanvas';
 import * as w from './world.ts';
 import { BELL, abbey, finish, model, scrub, stoneMaterial, walker, marchUnderstory } from './art.ts';
 import { galleryLabels, loadAuthored } from './authored.ts';
+import { createTrialScene, skinnedTraveler } from './trial-scene.ts';
+import { ARENA, CHECKPOINT, REWARD, advance, battle, begin, claim, combat, queue } from './trial.ts';
+import type { Action } from './trial.ts';
 import { load, save } from './save.ts';
 import './style.css';
 const ui=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const game=ui<HTMLCanvasElement>('game'),enter=ui<HTMLButtonElement>('enter'),panel=ui('map');
 const keys=new Set<string>();let running=false,drag=-1,aimDelta=0,bellIntent=false,saveIntent=false,mapDirty=true,artFocus=-1;
+let queuedAction:Action|null=null,lockIntent=false;
 const tone=new pc.Color(.34,.423,.408);
 function drawMap(s:w.Position){
  const canvas=ui<HTMLCanvasElement>('chart'),ctx=canvas.getContext('2d')!;
@@ -40,16 +44,24 @@ for(const b of document.querySelectorAll<HTMLButtonElement>('[data-art]'))b.oncl
 ui('map-close').onclick=()=>map(false);
 ui('save').onclick=()=>{saveIntent=true;};
 ui('use-touch').onclick=()=>{bellIntent=true;};
+ui('light-touch').onclick=()=>{queuedAction='light';};
+ui('heavy-touch').onclick=()=>{queuedAction='heavy';};
+ui('dodge-touch').onclick=()=>{queuedAction='dodge';};
+ui('lock-touch').onclick=()=>{lockIntent=true;};
 window.addEventListener('keydown',e=>{
  if(!running)return;
  if(e.code==='KeyG'||(e.code==='Escape'&&artFocus>=0)){e.preventDefault();if(!e.repeat)showArt(artFocus<0);return;}
  if(artFocus>=0)return;
  if(e.code==='KeyM'||(e.code==='Escape'&&!panel.hidden)){e.preventDefault();if(!e.repeat)map(!panel.hidden);return;}
  if(!panel.hidden)return;
- if(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','KeyE','KeyR','F3','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();
+ if(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','KeyE','KeyR','F3','ShiftLeft','ShiftRight','KeyF','KeyH','Space','KeyC','KeyQ'].includes(e.code))e.preventDefault();
  keys.add(e.code);
  if(!e.repeat&&e.code==='KeyE')bellIntent=true;
  if(!e.repeat&&e.code==='KeyR')saveIntent=true;
+ if(!e.repeat&&e.code==='KeyF')queuedAction='light';
+ if(!e.repeat&&e.code==='KeyH')queuedAction='heavy';
+ if(!e.repeat&&e.code==='Space')queuedAction='dodge';
+ if(!e.repeat&&e.code==='KeyQ')lockIntent=true;
  if(!e.repeat&&e.code==='F3')ui('stats').hidden=!ui('stats').hidden;
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
@@ -94,16 +106,20 @@ async function start(){
  const groundMat=stoneMaterial(device),scrubMat=finish('Original leaf and flint tint',[1,1,1],{vertex:true,double:true});
  const waterMat=finish('The Silt River',[.19,.33,.34],{gloss:.86,metal:.34,opacity:.81});
  const authored=await loadAuthored(app,world,msg=>ui('boot').textContent=msg);
- const shrine=abbey(app,world,authored.hasGate),person=walker(app);
+ const rig=await skinnedTraveler(app),person=rig??walker(app);
+ const shrine=abbey(app,world,authored.hasGate),yard=createTrialScene(app,world),fight=battle();
+ game.dataset.rigBones=String(rig?.count??0);
  marchUnderstory(app,shrine.root);
  game.dataset.originalAssets=String(authored.amount);ui('art-open').hidden=authored.amount===0;
  let state=await load(),frame=w.origin(state.pos),velocity=[0,0],clock=0,lastUi=0,saveAt=0,buildAt=0,notifyUntil=0,drawn=0;
- let rateAverage=0;
+ state.pos={...state.pos,y:w.contact(state.pos.x,state.pos.z,state.seed)};
+ if(state.trial.defeated)fight.state=state.trial.relic?'claimed':'won';
+ let rateAverage=0,locked=false;
  const chunks=new Map<string,{shape:pc.Entity;meshes:pc.Mesh[];x:number;z:number;tri:number}>();
  const radius=2;
  let currentCell='',pending:w.Cell[]=[];
  const translateAll=()=>{
-  shrine.root.setPosition(BELL.x-frame.x,0,BELL.z-frame.z);authored.reposition(frame);
+  shrine.root.setPosition(BELL.x-frame.x,0,BELL.z-frame.z);authored.reposition(frame);yard.translate(frame);
   for(const item of chunks.values())item.shape.setPosition(item.x-frame.x,0,item.z-frame.z);
  };
  const add=(c:w.Cell)=>{
@@ -153,7 +169,9 @@ async function start(){
   const ax=gp?.axes?.[0]??0,ay=gp?.axes?.[1]??0;
   const dead=(a:number)=>Math.abs(a)>.16?a:0;
   const turn=Number(keys.has('ArrowLeft'))-Number(keys.has('ArrowRight'))-dead(gp?.axes?.[2]??0);
-  const yaw=state.yaw+turn*dt*1.6+aimDelta;aimDelta=0;state.yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));
+  if(lockIntent){lockIntent=false;locked=fight.state==='active'&&!locked;}
+  const yaw=locked?Math.atan2(fight.boss.x-state.pos.x,fight.boss.z-state.pos.z):state.yaw+turn*dt*1.6+aimDelta;
+  aimDelta=0;state.yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));
   const fw=Number(keys.has('KeyW'))-Number(keys.has('KeyS'))-dead(ay),side=Number(keys.has('KeyD'))-Number(keys.has('KeyA'))+dead(ax);
   const mult=(keys.has('ShiftLeft')||keys.has('ShiftRight')?6.4:3.65)/Math.max(1,Math.hypot(fw,side));
   const sx=Math.sin(state.yaw),sz=Math.cos(state.yaw),a=1-Math.exp(-dt*10);
@@ -162,22 +180,60 @@ async function start(){
   lastPos=state.pos;
   let x=w.clamp(lastPos.x+dt*velocity[0],0,w.EXTENT.x),z=w.clamp(lastPos.z+dt*velocity[1],0,w.EXTENT.z);
   let y=w.contact(x,z,state.seed);
-  if(y-lastPos.y>dt*Number(Math.hypot(...velocity))*.9+.065){x=lastPos.x;z=lastPos.z;y=lastPos.y;}
+  if(fight.state==='active'){
+    if(queuedAction)queue(fight,queuedAction);
+    advance(fight,dt,{dx:velocity[0],dz:velocity[1],yaw:state.yaw,guard:keys.has('KeyC')});
+    x=fight.player.x;z=fight.player.z;y=w.contact(x,z,state.seed);
+    if(fight.notice){notify(fight.notice);fight.notice='';}
+    const result=fight.state as string;
+    if(result==='won'){state.trial.defeated=true;locked=false;saveIntent=true;}
+    if(result==='idle'){locked=false;velocity=[0,0];}
+    if(result==='lost'){
+     x=CHECKPOINT.x;z=CHECKPOINT.z;y=w.contact(x,z,state.seed);
+     velocity=[0,0];locked=false;snap=true;saveIntent=true;
+    }
+  }else if(y-lastPos.y>dt*Number(Math.hypot(...velocity))*.9+.065){x=lastPos.x;z=lastPos.z;y=lastPos.y;}
+  queuedAction=null;
   state.pos={x,y,z};state.time+=dt;request(x,z);
   const target=w.origin(state.pos);if(target.x!==frame.x||target.z!==frame.z){frame=target;translateAll();snap=true;}
   const p=w.local(state.pos,frame),v=Math.hypot(...velocity);
-  person.root.setPosition(p.x,p.y+.018,p.z);person.root.lookAt(p.x+(v>.2?velocity[0]:sx),p.y+.018,p.z+(v>.2?velocity[1]:sz));person.pose(clock,v);
+  const dueling=fight.state==='active';
+  person.root.setPosition(p.x,p.y+.018,p.z);person.root.lookAt(p.x+(dueling||v<.2?sx:velocity[0]),p.y+.018,p.z+(dueling||v<.2?sz:velocity[1]));
+  if(rig)rig.pose(clock,dueling?Math.hypot(fight.player.travelX,fight.player.travelZ):v,dueling?fight.player:undefined);
+  else person.pose(clock,v);
+  yard.update(fight,frame,clock,state.bell,state.trial.relic);
   const cx=w.clamp(x-sx*6.6,0,w.EXTENT.x),cz=w.clamp(z-sz*6.6,0,w.EXTENT.z);
   const targetEye=new pc.Vec3(cx-frame.x,Math.max(y+3.23,w.contact(cx,cz,state.seed)+1.13),cz-frame.z);
   if(snap){eyes.copy(targetEye);snap=false;}else eyes.lerp(eyes,targetEye,1-Math.exp(-dt*8.5));
   camera.setPosition(eyes);camera.lookAt(p.x+sx*2.75,p.y+1.54,p.z+sz*2.75);
   const close=Math.hypot(x-BELL.x,z-BELL.z)<12;
-  if(bellIntent){bellIntent=false;if(close){state.bell=true;ring();notify('The bell answers. The March remembers.');saveIntent=true;}else notify('Follow the stone causeway to the bell.');}
+  const atArena=Math.hypot(x-ARENA.x,z-ARENA.z)<ARENA.radius-1;
+  const canWake=state.bell&&!state.trial.defeated&&!dueling&&atArena;
+  const canRelic=state.trial.defeated&&!state.trial.relic&&Math.hypot(x-REWARD.x,z-REWARD.z)<3.2;
+  if(bellIntent){
+   bellIntent=false;
+   if(canRelic&&claim(fight,x,z)){state.trial.relic=true;notify(fight.notice);fight.notice='';ring();saveIntent=true;}
+   else if(canWake&&begin(fight,x,z,state.bell,state.trial.defeated)){locked=true;notify(fight.notice);fight.notice='';}
+   else if(close&&!dueling){state.bell=true;ring();notify('The bell answers. Follow the stones north to the trial.');saveIntent=true;}
+   else if(!dueling)notify(state.bell?'Follow the path north to the stone circle.':'Follow the causeway to the warning bell.');
+  }
   if(saveIntent){saveIntent=false;void save(state).then(ok=>notify(ok?'Position and progress saved.':'Save unavailable.'));}
   if(clock-saveAt>=5){saveAt=clock;void save(state);}
   if(clock-lastUi>.13){
    lastUi=clock;ui('coords').textContent=x.toFixed(1)+' E / '+z.toFixed(1)+' N · '+Math.round(y)+' m';
-   ui('prompt').textContent=close?'E / Use · Ring the warning bell':'';
+   ui('prompt').textContent=canRelic?'E / Use · Claim the Key of the Lower Weir':canWake?'E / Use · Challenge the Siltbound Custodian':close&&!dueling?'E / Use · Ring the warning bell':'';
+   ui('trial-objective').textContent=state.trial.relic?'Trial complete · Key of the Lower Weir recovered':state.trial.defeated?'Claim the key at the raised stone':state.bell?'Follow the path north to challenge the Custodian':'Ring the warning bell';
+   ui('boss-hud').hidden=!dueling;ui('player-combat').hidden=!dueling;
+   for(const b of document.querySelectorAll<HTMLButtonElement>('[data-battle]'))b.hidden=!dueling;
+   ui('life-meter').style.transform='scaleX('+fight.player.hp/combat.player.hp+')';
+   ui('stamina-meter').style.transform='scaleX('+fight.player.stamina/combat.player.stamina+')';
+   ui('boss-meter').style.transform='scaleX('+fight.boss.hp/combat.boss.hp+')';
+   ui('boss-cue').textContent=fight.boss.mode==='windup'?('WINDUP · '+fight.boss.attack.toUpperCase()):fight.boss.mode==='active'?'IMPACT':fight.boss.mode==='recover'?'OPENING':'';
+   game.dataset.battle=fight.state;game.dataset.bossMode=fight.boss.mode;
+   game.dataset.bossHP=String(fight.boss.hp);game.dataset.playerHP=String(fight.player.hp);
+   game.dataset.stamina=String(Math.round(fight.player.stamina));
+   game.dataset.distance=String(Math.hypot(x-fight.boss.x,z-fight.boss.z).toFixed(2));
+   game.dataset.relic=String(state.trial.relic);
    if(clock>=notifyUntil)ui('notice').textContent='';
    if(!ui('stats').hidden){
     drawn=0;for(const c of chunks.values())drawn+=c.tri;

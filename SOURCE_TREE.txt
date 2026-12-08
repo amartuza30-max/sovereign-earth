@@ -18,11 +18,13 @@ sovereign-earth/ (repository source paths)
   TECHNICAL_DESIGN_DOCUMENT.md
   TEST_PLAN.md
   WORLD_SPECIFICATION.md
+  config/combat.json
   config/world.json
   desktop/guard.cjs
   desktop/main.cjs
   desktop/preload.cjs
   generators/march_assets.py
+  generators/rig_traveler.py
   index.html
   package-lock.json
   package.json
@@ -31,17 +33,22 @@ sovereign-earth/ (repository source paths)
   public/assets/basalt-ribs.glb
   public/assets/march-gate.glb
   public/assets/silver-willow.glb
+  public/assets/traveler-rig.glb
   src/art.ts
   src/authored.ts
   src/main.ts
   src/save.ts
   src/style.css
+  src/trial-scene.ts
+  src/trial.ts
   src/world.ts
   tests/art.test.cjs
   tests/desktop.test.cjs
   tests/save.test.ts
+  tests/trial.test.ts
   tests/world.test.ts
   tools/desktop-diagnostic.cjs
   tools/desktop-smoke.cjs
+  tools/trial-smoke.cjs
   tsconfig.json
   vite.config.ts

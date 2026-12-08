@@ -9,7 +9,7 @@ const glb=(buffer)=>{
 test('authored masters match SHA-256 provenance and contain validated mesh attributes',()=>{
  const manifest=JSON.parse(fs.readFileSync(path.join(root,'art-manifest.json'),'utf8'));
  assert.equal(manifest.generatorVersion,1);
- assert.deepEqual(manifest.assets.map(x=>x.id),['march-gate','basalt-ribs','silver-willow','armored-traveler']);
+ assert.deepEqual(manifest.assets.map(x=>x.id),['march-gate','basalt-ribs','silver-willow','armored-traveler','traveler-rig']);
  for(const a of manifest.assets){
   const bytes=fs.readFileSync(path.join(root,a.file));
   assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),a.sha256);
@@ -23,6 +23,11 @@ test('authored masters match SHA-256 provenance and contain validated mesh attri
   }
   assert.equal(faceCount,a.triangles);
   assert.ok(faceCount>100&&faceCount<=47000);
+  if(a.id==='traveler-rig'){
+   assert.equal(scene.skins.length,1);
+   assert.ok(scene.skins[0].joints.length>=11);
+   assert.ok(scene.meshes.some(m=>m.primitives.some(p=>Number.isInteger(p.attributes.WEIGHTS_0)&&Number.isInteger(p.attributes.JOINTS_0))));
+  }
   assert.ok(bytes.length<5e6);
  }
 });

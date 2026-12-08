@@ -5,3 +5,6 @@ The separate [Steam Direct fee](https://partner.steamgames.com/doc/gettingstarte
 
 ## 0.2 asset generation and desktop checks
 Use Art (G) on the live build to review the gate, basalt, willow and armor. The Phase 0 source workflow was extended by the phase1 workflow on main; the latter validates and publishes the current preview. Original masters can be regenerated with the pinned Blender 4.3.2 workflow on standard GitHub runners. It verifies the official Blender download before executing generators/march_assets.py headlessly. No local install is required. The project checks embedded GLB vertex attributes, file hashes and budgets. Linux offscreen Electron smoke tests deny all HTTP(S) requests and verify the terrain, art, bell, map and IPC persistence. It is not a test of a signed Windows release or target hardware performance.
+
+## 0.3 trial
+Ring the bell, continue north to the circle, and choose Challenge. F strikes; H is a longer heavy attack; Space evades; hold C to guard facing the source; Q toggles lock-on. Touch buttons are exposed during the fight. Retreat across the circle or suffer defeat to retry. Claim the key after victory. Run tools/trial-smoke.cjs using Electron's offscreen test mode for the complete fight and persistent reward. Windows packages are unsigned previews.

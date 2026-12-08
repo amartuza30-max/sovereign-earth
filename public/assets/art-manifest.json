@@ -36,6 +36,16 @@
       "triangles": 7528,
       "bytes": 482808,
       "sha256": "fd5d714461315b312b85648f65af5176a73b6d48243ec37872b570f15b9bb530"
+    },
+    {
+      "id": "traveler-rig",
+      "file": "traveler-rig.glb",
+      "seed": 781273,
+      "triangles": 7588,
+      "bytes": 626604,
+      "sha256": "ee31db85c15b52db63b776604c57add7dcc222ca419643785f4cfe37d6ea6678",
+      "generator": "generators/rig_traveler.py",
+      "generatorSha256": "c9bc81deea2a2c85bae337658417e15745f654fcba57d59b2f4dcbb4b18b4fea"
     }
   ]
 }

@@ -1,0 +1,6 @@
+{
+ "trial":{"name":"The Siltbound Custodian","x":24241,"z":12116,"radius":15,"bossOffset":7.1,"reward":"Key of the Lower Weir"},
+ "player":{"hp":100,"stamina":100,"staminaPerSecond":26,"dodgeCost":24,"dodgeDuration":0.37,"dodgeSpeed":10.3,"invulnerableStart":0.032,"invulnerableEnd":0.271,"guardArc":0.20,"guardMultiplier":0.18},
+ "playerAttacks":{"light":{"windup":0.21,"active":0.12,"recovery":0.29,"reach":2.8,"arc":0.37,"damage":21,"cost":15},"heavy":{"windup":0.48,"active":0.18,"recovery":0.57,"reach":3.25,"arc":0.26,"damage":35,"cost":28}},
+ "boss":{"hp":147,"phase2At":0.51,"bodyRadius":1.12,"strikeDistance":4.15,"moveSpeed":2.6,"phase2Speed":3.35,"moves":{"sweep":{"windup":0.78,"active":0.16,"recovery":1.04,"reach":4.2,"arc":0.08,"damage":28},"pulse":{"windup":1.04,"active":0.18,"recovery":1.22,"reach":4.3,"arc":-1,"damage":32},"charge":{"windup":0.66,"active":0.27,"recovery":1.08,"reach":4.8,"arc":0.66,"damage":34}}}
+}

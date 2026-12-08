@@ -1,4 +1,5 @@
 import cfg from '../config/world.json' with {type:'json'};
+import combatCfg from '../config/combat.json' with {type:'json'};
 export const SIZE_MM={x:BigInt(cfg.widthMillimetres),z:BigInt(cfg.heightMillimetres)} as const;
 export const EXTENT={x:cfg.widthMillimetres/1000,z:cfg.heightMillimetres/1000} as const;
 export const CHUNK=cfg.chunkMetres;
@@ -43,7 +44,10 @@ export function height(x:number,z:number,seed=SEED){
  const rough=(noise(x/70,z/83,seed^888)-.5)*11+(noise(x/22,z/26,seed^292)-.5)*2.4;
  const riverCut=4.05*Math.exp(-((d/13.5)**2));
  const terraces=11*(1-Math.exp(-((d/65)**2)));
- return waterLevel(z)+terraces+Math.max(-7,hill)*slope+rough*(.10+.90*slope)-riverCut;
+ const base=waterLevel(z)+terraces+Math.max(-7,hill)*slope+rough*(.10+.90*slope)-riverCut;
+ // Explicit hand-formed arena terrace on top of the original seeded landform.
+ const r=Math.hypot(x-combatCfg.trial.x,z-combatCfg.trial.z),edge=smooth(clamp((r-12)/13,0,1));
+ return mix(119.2+(z-combatCfg.trial.z)*.015,base,edge);
 }
 function normal(x:number,z:number,k:number):[number,number,number]{
  const ax=(height(x-2,z,k)-height(x+2,z,k))/4,az=(height(x,z-2,k)-height(x,z+2,k))/4;

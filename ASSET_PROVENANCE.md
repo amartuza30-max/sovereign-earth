@@ -17,3 +17,6 @@ All four GLBs are authored by generators/march_assets.py from only geometry and 
 - basalt-ribs.glb: fractured columns with strata offsets and talus.
 - silver-willow.glb: roots, branching downshoots and individual narrow leaves.
 - armored-traveler.glb: mesh and PBR look study. It is not rigged and is not the playable avatar.
+
+## Original skinned traveler
+generators/rig_traveler.py attaches weights and an 11-joint skeleton to the project's own armored traveler master, then adds an original ceremonial sword. It exports traveler-rig.glb and records source/asset hashes in public/assets/art-manifest.json. No motion capture or commercial source assets are used. Procedural shoulder, torso, leg, guard, evade and attack poses, the Custodian's articulated visual pieces and arena stonework were authored in src/trial-scene.ts.
