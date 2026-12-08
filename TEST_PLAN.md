@@ -1,0 +1,2 @@
+# Testing and acceptance
+Run the exact dimensions, area, origin round-trip, partial tile, deterministic terrain, shared edge and normal, contact triangle, resident queue, secure protocol and save tests. Run the TypeScript build. Verify static index and script. Start a rendered preview, force WebGL2, walk, inspect the relief map, ring the bell and reload the save. Inspect the Windows executable and its ASAR asset payload. Require a separate launch on clean native Windows, real hardware frame timings, and full-world traversal tests before making those claims.

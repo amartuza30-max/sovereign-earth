@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#152322"><meta name="description" content="An original Earth-scale open-world action RPG. Phase 0 browser playtest."><title>Sovereign Earth | The Bell Below</title></head>
+<body>
+<canvas id="game" tabindex="0" aria-label="Sovereign Earth third-person game"></canvas>
+<main id="intro">
+ <div class="eyebrow">INDEPENDENT PLAYTEST &nbsp; / &nbsp; 0.1</div>
+ <h1>Sovereign Earth</h1>
+ <div class="subtitle">The Bell Below</div>
+ <p>The river has changed course, and the old warning bells have gone quiet. Walk the drowned road and find the first bell that still answers.</p>
+ <button id="enter" type="button">Enter the Marches</button>
+ <div id="boot" role="status">Original geography · Phase 0</div>
+</main>
+<section id="hud" aria-label="Game status" hidden>
+ <header><div class="eyebrow">SOVEREIGN EARTH / 0.1</div><strong>The Silt March</strong><span id="coords"></span></header>
+ <nav><button id="map-open" type="button">Map <kbd>M</kbd></button><button id="save" type="button">Save <kbd>R</kbd></button></nav>
+ <div id="notice" aria-live="polite"></div><div id="prompt"></div>
+ <div id="controls">WASD walk · Shift sprint · Drag or arrows turn · E interact</div>
+ <div id="renderer"></div><pre id="stats" hidden></pre>
+</section>
+<aside id="map" hidden aria-label="World Forge map">
+ <div><div class="eyebrow">WORLD FORGE / TERRAIN INSPECTOR</div><h2>The Sovereign Reach</h2></div>
+ <button id="map-close" type="button">Close</button>
+ <canvas id="chart" width="560" height="280" aria-label="Generated relief map, 30 miles by 15 miles"></canvas>
+ <p>30 × 15 statute miles, 1 world unit per metre. This is a generator overview, not a claim that the whole footprint has passed traversal QA.</p>
+</aside>
+<section id="touch" hidden aria-label="Touch controls"><div class="pad">
+ <span></span><button type="button" data-hold="KeyW" aria-label="Forward">▲</button><span></span>
+ <button type="button" data-hold="KeyA" aria-label="Left">◀</button><button type="button" data-hold="KeyS" aria-label="Back">▼</button><button type="button" data-hold="KeyD" aria-label="Right">▶</button>
+</div><div class="pad"><button type="button" data-hold="ArrowLeft" aria-label="Turn left">↶</button><button type="button" data-hold="ArrowRight" aria-label="Turn right">↷</button><button type="button" id="use-touch">Use</button></div></section>
+<script type="module" src="./src/main.ts"></script>
+</body></html>

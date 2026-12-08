@@ -1,0 +1,3 @@
+# Art bible
+Silt March: lichen greens and muted red-brown silt, grey-green sky, honey light on arch rims, dark bronze fittings. Silhouettes should read through haze. Regional architecture uses squat ashlar piers and segmented voussoirs; metre-scale laid stone settles into the ground.
+Phase 0 uses original runtime forms and math only. The player is a jointed geometric figure, not a production skinned model. Phase 1 acceptance: consistent joint scale, watertight hero silhouettes, original bark and leaf canopy, tactile normal scale under grazing light, believable armored figure under both diffuse and direct light. Compare fixed gameplay and close camera views and document seams, clipping, aliasing and shadow defects.

@@ -1,0 +1,4 @@
+# Geographic specification
+Mode A only. No maps, satellite pictures, elevation services, location reconstruction or other geographic datasets were used. Mode B requires owner-authorized data and license records.
+1 statute mile = exactly 1,609.344 m. X east, Y elevation, Z north. 48,280.32 m × 24,140.16 m is exactly 1,165,494,649.6512 m² = 1,165.4946496512 km² = 450 statute mi². One unit equals one metre. The tests establish area using integer millimetres. The 256 m grid is 189 × 95 cells (17,955), with east and north partial cells 152.32 m and 76.16 m across, respectively.
+The deterministic generator approximates uplift, ridges, valley incision, and a monotone river surface. This is not a drainage network or hydraulic erosion model. The entire footprint is sampleable, but that is not proof of exhaustive traversal or content coverage.

@@ -1,0 +1,27 @@
+{
+  "name": "sovereign-earth",
+  "version": "0.1.0",
+  "description": "Sovereign Earth — Phase 0: The Bell Below",
+  "author": "Sovereign Earth project",
+  "private": true,
+  "type": "module",
+  "main": "desktop/main.cjs",
+  "engines": { "node": "24.x" },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/*.test.ts tests/*.test.cjs",
+    "build": "npm run typecheck && vite build",
+    "package:windows": "electron-builder --win dir --x64 --publish never"
+  },
+  "dependencies": { "playcanvas": "2.24.3" },
+  "devDependencies": { "electron": "45.6.1", "electron-builder": "26.18.0", "typescript": "5.9.3", "vite": "7.2.2" },
+  "build": {
+    "appId": "games.sovereignearth.playtest",
+    "productName": "Sovereign Earth",
+    "asar": true,
+    "files": ["dist/**/*", "desktop/**/*.cjs", "package.json", "!node_modules/**"],
+    "directories": { "output": "packages" },
+    "win": { "target": ["dir"], "signAndEditExecutable": false }
+  }
+}
