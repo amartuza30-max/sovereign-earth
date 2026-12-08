@@ -24,22 +24,22 @@ jobs:
       imported: ${{ steps.stage.outputs.imported }}
     steps:
       - uses: actions/checkout@v4
-      - name: Install the audited art checkpoint once
+      - name: Install the audited Lower Weir checkpoint once
         id: stage
         shell: bash
         run: |
           imported=false
-          if ! test -f public/assets/art-manifest.json; then
-            echo '6b60466f2f7261891574dd100f095f63de51c65f305677be93630538ba2fd9ef  sovereign-earth-phase1-source.zip' | sha256sum -c -
+          if ! test -f src/trial.ts; then
+            echo '020227b83a9c80e50c692b0ff5b225603dd89bb2f6efd9dc156a38762b7c2c7d  sovereign-earth-phase2-source.zip' | sha256sum -c -
             mkdir -p /tmp/sovereign-art-import
-            unzip -q sovereign-earth-phase1-source.zip -d /tmp/sovereign-art-import
+            unzip -q sovereign-earth-phase2-source.zip -d /tmp/sovereign-art-import
             cp -a /tmp/sovereign-art-import/{config,desktop,generators,public,src,tests,tools} .
             cp -a /tmp/sovereign-art-import/{*.md,*.txt,*.json,index.html,vite.config.ts,.gitignore} .
             sha256sum -c ASSET_HASHES.txt
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git add -- config desktop generators public src tests tools *.md *.txt *.json index.html vite.config.ts .gitignore
-            git commit -m 'Materialize original art benchmark and offline smoke'
+            git commit -m 'Materialize the rigged traveler and Lower Weir trial'
             git push origin HEAD:main
             imported=true
           fi
@@ -99,6 +99,7 @@ jobs:
           mkdir -p /tmp/blender generated-masters
           tar -xJf /tmp/blender.tar.xz --strip-components=1 -C /tmp/blender
           /tmp/blender/blender -b --threads 4 --python-exit-code 1 --python generators/march_assets.py -- generated-masters
+          /tmp/blender/blender -b --threads 4 --python-exit-code 1 --python generators/rig_traveler.py -- generated-masters
           cp generated-masters/* public/assets/
           node --test tests/art.test.cjs
       - uses: actions/upload-artifact@v4
@@ -126,6 +127,11 @@ jobs:
         continue-on-error: true
         shell: pwsh
         run: npm exec electron -- --sovereign-offscreen tools/desktop-smoke.cjs
+      - name: Offline boss, death and relic smoke
+        timeout-minutes: 4
+        continue-on-error: true
+        shell: pwsh
+        run: npm exec electron -- --sovereign-offscreen tools/trial-smoke.cjs
       - run: npm run package:windows
       - name: Archive and checksum Windows package
         shell: pwsh
